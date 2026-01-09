@@ -1,9 +1,11 @@
 (function () {
   // No ejecutar en admin
-  if (location.pathname.startsWith('/epages/')) return;
+  if (location.pathname.startsWith('/epages')) return;
 
-  document.addEventListener('DOMContentLoaded', function () {
-    // Crear popup dinámicamente (NO HTML estático)
+  function initBohemePopup() {
+    // Evitar duplicados
+    if (document.getElementById('boheme-popup')) return;
+
     const popup = document.createElement('div');
     popup.id = 'boheme-popup';
 
@@ -12,10 +14,11 @@
         #boheme-popup {
           position: fixed;
           inset: 0;
-          z-index: 9999;
+          z-index: 99999;
           display: flex;
           align-items: center;
           justify-content: center;
+          font-family: sans-serif;
         }
         #boheme-popup .overlay {
           position: absolute;
@@ -70,7 +73,7 @@
       <div class="overlay"></div>
       <div class="modal">
         <button class="close" aria-label="Cerrar">×</button>
-        <img src="https://assets.zyrosite.com/Y4LPvar7wruQe9PG/rebajas-enero-web-popup-5P2TJQjkpwQnJiZ7.png">
+        <img src="https://assets.zyrosite.com/Y4LPvar7wruQe9PG/rebajas-enero-web-popup-5P2TJQjkpwQnJiZ7.png" alt="Rebajas Bohème">
         <div class="body">
           <h2>Primeras Rebajas</h2>
           <p>Hasta -30% en prendas seleccionadas</p>
@@ -81,9 +84,19 @@
 
     document.body.appendChild(popup);
 
-    const closePopup = () => popup.remove();
+    const close = () => popup.remove();
+    popup.querySelector('.close').addEventListener('click', close);
+    popup.querySelector('.overlay').addEventListener('click', close);
+  }
 
-    popup.querySelector('.close').addEventListener('click', closePopup);
-    popup.querySelector('.overlay').addEventListener('click', closePopup);
-  });
+  // 🔁 Reintentar hasta que ePages termine de montar el DOM
+  let tries = 0;
+  const timer = setInterval(() => {
+    tries++;
+    if (document.body) {
+      initBohemePopup();
+      clearInterval(timer);
+    }
+    if (tries > 20) clearInterval(timer);
+  }, 300);
 })();
